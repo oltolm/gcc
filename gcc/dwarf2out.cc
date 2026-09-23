@@ -3983,7 +3983,6 @@ static dw_die_ref force_decl_die (tree);
 static dw_die_ref force_type_die (tree);
 static dw_die_ref setup_namespace_context (tree, dw_die_ref);
 static dw_die_ref declare_in_namespace (tree, dw_die_ref);
-static struct dwarf_file_data * lookup_filename (const char *);
 static void retry_incomplete_types (void);
 static void gen_type_die_for_member (tree, tree, dw_die_ref);
 static void gen_generic_params_dies (tree);
@@ -28479,7 +28478,7 @@ dwarf_file_hasher::hash (dwarf_file_data *p)
    found in our current list, add it to the list and assign it the next
    available unique index number.  */
 
-static struct dwarf_file_data *
+struct dwarf_file_data *
 lookup_filename (const char *file_name)
 {
   struct dwarf_file_data * created;
@@ -28500,6 +28499,7 @@ lookup_filename (const char *file_name)
   created->key = file_name;
   created->filename = remap_debug_filename (file_name);
   created->emitted_number = 0;
+  created->has_md5 = false;
   *slot = created;
   return created;
 }

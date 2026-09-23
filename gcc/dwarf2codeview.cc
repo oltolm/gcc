@@ -46,6 +46,7 @@ along with GCC; see the file COPYING3.  If not see
 #define DEBUG_S_FILECHKSMS      0xf4
 #define DEBUG_S_INLINEELINES	0xf6
 
+#define CHKSUM_TYPE_NONE	0
 #define CHKSUM_TYPE_MD5		1
 
 #define CV_CFL_80386		0x03
@@ -1144,9 +1145,10 @@ struct string_hasher : free_ptr_hash <struct codeview_string>
 struct codeview_source_file
 {
   codeview_source_file *next;
-  unsigned int file_num;
+  uint32_t file_id;
   uint32_t string_offset;
   char *filename;
+  unsigned int hash_size;
   uint8_t hash[HASH_SIZE];
 };
 
@@ -1486,7 +1488,7 @@ static unsigned int line_label_num;
 static unsigned int func_label_num;
 static unsigned int sym_label_num;
 static codeview_source_file *files, *last_file;
-static unsigned int num_files;
+static uint32_t next_file_id;
 static uint32_t string_offset = 1;
 static hash_table<string_hasher> *strings_htab;
 static codeview_string *strings, *last_string;
@@ -1511,13 +1513,20 @@ static void write_cv_padding (size_t padding);
 static void flush_deferred_types (void);
 static uint32_t get_func_id (dw_die_ref die);
 static void write_inlinesite_records (dw_die_ref func, dw_die_ref die);
+static uint32_t add_source_file (const char *filename);
 
-/* Return the file ID corresponding to a given source filename.  */
+/* Return the file ID corresponding to a given source filename, adding the file
+   if necessary.  */
 
 static uint32_t
 get_file_id (const char *filename)
 {
   codeview_source_file *sf = files;
+
+  /* codeview_end_block uses an empty filename to mark the end of an inlined
+     function.  */
+  if (!filename[0])
+    return 0;
 
   if (filename == last_filename)
     return last_file_id;
@@ -1526,23 +1535,19 @@ get_file_id (const char *filename)
     {
       if (!strcmp (sf->filename, filename))
 	{
-	  uint32_t file_id;
-
-	  /* 0x18 is the size of the checksum entry for each file.
-	     0x6 bytes for the header, plus 0x10 bytes for the hash,
-	     then padded to a multiple of 4.  */
-
-	  file_id = sf->file_num * 0x18;
 	  last_filename = filename;
-	  last_file_id = file_id;
+	  last_file_id = sf->file_id;
 
-	  return file_id;
+	  return last_file_id;
 	}
 
       sf = sf->next;
     }
 
-  return 0;
+  last_filename = filename;
+  last_file_id = add_source_file (filename);
+
+  return last_file_id;
 }
 
 /* Allocate and initialize a codeview_function struct.  */
@@ -1721,16 +1726,42 @@ add_string (const char *string)
   return s->offset;
 }
 
-/* A new source file has been encountered - record the details and calculate
-   its hash.  */
+/* Calculate the hash of a source file.  It is kept in DWARF's file table, so
+   that a PCH preserves it.  */
+
+static void
+hash_source_file (dwarf_file_data *file)
+{
+  FILE *f;
+
+  if (file->has_md5)
+    return;
+
+  f = fopen (file->key, "rb");
+  if (!f)
+    return;
+
+  file->has_md5 = !md5_stream (f, file->md5);
+  fclose (f);
+}
+
+/* A new source file has been encountered - calculate its hash.  */
 
 void
 codeview_start_source_file (const char *filename)
 {
+  hash_source_file (lookup_filename (filename));
+}
+
+/* Record the details of a source file and return its file ID.  */
+
+static uint32_t
+add_source_file (const char *filename)
+{
   codeview_source_file *sf;
+  dwarf_file_data *file;
   char *path;
   uint32_t string_offset;
-  FILE *f;
 
   path = lrealpath (filename);
   string_offset = add_string (path);
@@ -1740,28 +1771,27 @@ codeview_start_source_file (const char *filename)
   while (sf)
     {
       if (sf->string_offset == string_offset)
-	return;
+	return sf->file_id;
 
       sf = sf->next;
     }
 
   sf = (codeview_source_file *) xmalloc (sizeof (codeview_source_file));
   sf->next = NULL;
-  sf->file_num = num_files;
+  sf->file_id = next_file_id;
   sf->string_offset = string_offset;
   sf->filename = xstrdup (filename);
 
-  f = fopen (filename, "rb");
-  if (!f)
-    internal_error ("could not open %s for reading", filename);
+  file = lookup_filename (filename);
 
-  if (md5_stream (f, sf->hash))
-    {
-      fclose (f);
-      internal_error ("md5_stream failed");
-    }
+  /* The main file was hashed at the start of the compilation, but loading a
+     PCH replaces DWARF's file table with one that only has the hashes of the
+     PCH's headers.  */
+  if (!strcmp (filename, main_input_filename))
+    hash_source_file (file);
 
-  fclose (f);
+  sf->hash_size = file->has_md5 ? HASH_SIZE : 0;
+  memcpy (sf->hash, file->md5, sf->hash_size);
 
   if (last_file)
     last_file->next = sf;
@@ -1769,7 +1799,12 @@ codeview_start_source_file (const char *filename)
     files = sf;
 
   last_file = sf;
-  num_files++;
+
+  /* The checksum entry for each file is 0x6 bytes for the header, plus the
+     hash, then padded to a multiple of 4.  */
+  next_file_id += ROUND_UP (0x6 + sf->hash_size, 4);
+
+  return sf->file_id;
 }
 
 /* Write out the strings table into the .debug$S section.  The linker will
@@ -1848,14 +1883,15 @@ write_source_files (void)
       putc ('\n', asm_out_file);
 
       fputs (integer_asm_op (1, false), asm_out_file);
-      fprint_whex (asm_out_file, HASH_SIZE);
+      fprint_whex (asm_out_file, files->hash_size);
       putc ('\n', asm_out_file);
 
       fputs (integer_asm_op (1, false), asm_out_file);
-      fprint_whex (asm_out_file, CHKSUM_TYPE_MD5);
+      fprint_whex (asm_out_file,
+		   files->hash_size ? CHKSUM_TYPE_MD5 : CHKSUM_TYPE_NONE);
       putc ('\n', asm_out_file);
 
-      for (unsigned int i = 0; i < HASH_SIZE; i++)
+      for (unsigned int i = 0; i < files->hash_size; i++)
 	{
 	  fputs (integer_asm_op (1, false), asm_out_file);
 	  fprint_whex (asm_out_file, files->hash[i]);
@@ -7324,7 +7360,7 @@ codeview_abstract_function (tree decl)
 
   il->next = NULL;
   il->func_id = func_id;
-  il->file_id = get_file_id (file->filename);
+  il->file_id = get_file_id (file->key);
   il->starting_line = get_AT_unsigned (die, DW_AT_decl_line);
 
   *slot = il;
@@ -7337,6 +7373,9 @@ void
 codeview_debug_early_finish (dw_die_ref die)
 {
   dw_die_ref first_child, c;
+
+  /* List the main file even if no line information refers to it.  */
+  get_file_id (main_input_filename);
 
   first_child = dw_get_die_child (die);
 

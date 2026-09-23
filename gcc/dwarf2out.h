@@ -547,9 +547,14 @@ struct GTY((for_user)) dwarf_file_data {
   const char * key;
   const char * filename;
   int emitted_number;
+  /* The MD5 is only computed for CodeView.  It is kept here so that a PCH
+     preserves the checksums of its headers.  */
+  bool has_md5;
+  unsigned char md5[16];
 };
 
 extern struct dwarf_file_data *get_AT_file (dw_die_ref,
 					    enum dwarf_attribute);
+extern struct dwarf_file_data *lookup_filename (const char *);
 
 #endif /* GCC_DWARF2OUT_H */
