@@ -49,7 +49,8 @@ proc ubsan_link_flags { paths needs_cxx } {
     # Each -B option will produce a -L on the link line (for paths that exist).
     if { $gccpath != "" } {
       if { [file exists "${gccpath}/libsanitizer/ubsan/.libs/libubsan.a"]
-	   || [file exists "${gccpath}/libsanitizer/ubsan/.libs/libubsan.${shlib_ext}"] } {
+	   || [file exists "${gccpath}/libsanitizer/ubsan/.libs/libubsan.${shlib_ext}"]
+	   || [file exists "${gccpath}/libsanitizer/ubsan/.libs/libubsan.dll.a"] } {
 	  append flags " -B${gccpath}/libsanitizer/ "
 	  append flags " -B${gccpath}/libsanitizer/ubsan/ "
 	  append flags " -B${gccpath}/libsanitizer/ubsan/.libs"
