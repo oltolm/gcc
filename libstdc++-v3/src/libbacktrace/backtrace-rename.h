@@ -6,7 +6,9 @@
 #define backtrace_free __glibcxx_backtrace_free
 #define backtrace_full __glibcxx_backtrace_full
 #define backtrace_get_view __glibcxx_backtrace_get_view
+#define backtrace_getpagesize __glibcxx_backtrace_getpagesize
 #define backtrace_initialize __glibcxx_backtrace_initialize
+#define backtrace_mmap __glibcxx_backtrace_mmap
 #define backtrace_open __glibcxx_backtrace_open
 #define backtrace_pcinfo __glibcxx_backtrace_pcinfo
 #define backtrace_qsort __glibcxx_backtrace_qsort
