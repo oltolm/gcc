@@ -101,3 +101,23 @@ along with GCC; see the file COPYING3.  If not see
    original mingw32.  */
 #undef TARGET_LIBC_HAS_FUNCTION
 #define TARGET_LIBC_HAS_FUNCTION gnu_libc_has_function
+
+/* The ASan runtime exists only for 64-bit Windows, where it chooses the
+   shadow memory address at run time.  A static offset of 0 makes the
+   compiler reject -fsanitize=address for 32-bit code.  */
+#undef SUBTARGET_SHADOW_OFFSET
+#define SUBTARGET_SHADOW_OFFSET 0
+#undef SUBTARGET_ASAN_DYNAMIC_SHADOW_OFFSET_P
+#define SUBTARGET_ASAN_DYNAMIC_SHADOW_OFFSET_P TARGET_64BIT
+
+/* Link the whole ASan dynamic runtime thunk into every instrumented
+   image: most of its members only place initializers in the CRT and TLS
+   callback sections, so nothing references them.  The thunk references
+   __imp_ symbols from the ASan DLL, so it must come before -lasan.  There
+   is no static ASan runtime.  */
+#undef LIBASAN_SPEC
+#define LIBASAN_SPEC \
+  "%{" SPEC_64 ":" \
+  "%{static-libasan:%e-static-libasan is not supported on this target}" \
+  " --whole-archive -lasan_dynamic_runtime_thunk --no-whole-archive" \
+  " -lasan -lsynchronization}"
