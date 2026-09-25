@@ -1601,6 +1601,14 @@ ix86_asan_shadow_offset (void)
 {
   return SUBTARGET_SHADOW_OFFSET;
 }
+
+/* Implement the TARGET_ASAN_DYNAMIC_SHADOW_OFFSET_P hook.  */
+
+static bool
+ix86_asan_dynamic_shadow_offset_p (void)
+{
+  return SUBTARGET_ASAN_DYNAMIC_SHADOW_OFFSET_P;
+}
 
 /* Argument support functions.  */
 
@@ -29912,6 +29920,9 @@ static const scoped_attribute_specs *const ix86_attribute_table[] =
 
 #undef TARGET_ASAN_SHADOW_OFFSET
 #define TARGET_ASAN_SHADOW_OFFSET ix86_asan_shadow_offset
+
+#undef TARGET_ASAN_DYNAMIC_SHADOW_OFFSET_P
+#define TARGET_ASAN_DYNAMIC_SHADOW_OFFSET_P ix86_asan_dynamic_shadow_offset_p
 
 #undef TARGET_GIMPLIFY_VA_ARG_EXPR
 #define TARGET_GIMPLIFY_VA_ARG_EXPR ix86_gimplify_va_arg

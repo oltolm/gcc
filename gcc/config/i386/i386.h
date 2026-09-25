@@ -1317,6 +1317,10 @@ extern const char *host_detect_local_cpu (int argc, const char **argv);
   (TARGET_LP64 ? HOST_WIDE_INT_C (0x7fff8000) : HOST_WIDE_INT_1 << 29)
 #endif
 
+#ifndef SUBTARGET_ASAN_DYNAMIC_SHADOW_OFFSET_P
+#define SUBTARGET_ASAN_DYNAMIC_SHADOW_OFFSET_P false
+#endif
+
 /* Make sure we can access arbitrary call frames.  */
 #define SETUP_FRAME_ADDRESSES()  ix86_setup_frame_addresses ()
 
