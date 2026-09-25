@@ -79,7 +79,8 @@ proc asan_link_flags_1 { paths lib need_stdcxx} {
     # Each -B option will produce a -L on the link line (for paths that exist).
     if { $gccpath != "" } {
       if { [file exists "${gccpath}/libsanitizer/${lib}/.libs/lib${lib}.a"]
-	   || [file exists "${gccpath}/libsanitizer/${lib}/.libs/lib${lib}.${shlib_ext}"] } {
+	   || [file exists "${gccpath}/libsanitizer/${lib}/.libs/lib${lib}.${shlib_ext}"]
+	   || [file exists "${gccpath}/libsanitizer/${lib}/.libs/lib${lib}.dll.a"] } {
 	  append flags " -B${gccpath}/libsanitizer/ "
 	  append flags " -B${gccpath}/libsanitizer/${lib}/ "
 	  append flags " -B${gccpath}/libsanitizer/${lib}/.libs "
