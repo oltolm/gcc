@@ -3778,6 +3778,38 @@ function_arg_64 (const CUMULATIVE_ARGS *cum, machine_mode mode,
 			      cum->sse_regno);
 }
 
+/* The MS ABI passes and returns MODE in an SSE register.  Return true if
+   that is impossible because MODE needs SSE2 (_Float16) and SSE2 is
+   disabled, and report it once, as construct_container does for the SYSV
+   ABI; the caller then uses an integer register.  IN_RETURN is true for a
+   return value.  */
+
+static bool
+ms_64_sse2_mode_unavailable_p (machine_mode mode, bool in_return)
+{
+  static bool issued_sse_arg_error;
+  static bool issued_sse_ret_error;
+
+  if (!VALID_SSE2_TYPE_MODE (mode) || TARGET_SSE2)
+    return false;
+  if (cfun != NULL && cfun->machine->silent_p)
+    return true;
+  if (in_return)
+    {
+      if (!issued_sse_ret_error)
+	{
+	  error ("SSE register return with SSE2 disabled");
+	  issued_sse_ret_error = true;
+	}
+    }
+  else if (!issued_sse_arg_error)
+    {
+      error ("SSE register argument with SSE2 disabled");
+      issued_sse_arg_error = true;
+    }
+  return true;
+}
+
 static rtx
 function_arg_ms_64 (const CUMULATIVE_ARGS *cum, machine_mode mode,
 		    machine_mode orig_mode, bool named, const_tree type,
@@ -3799,7 +3831,8 @@ function_arg_ms_64 (const CUMULATIVE_ARGS *cum, machine_mode mode,
   /* Only floating point modes less than 64 bits are passed in anything but
      integer regs.  Larger floating point types are excluded as the Windows
      ABI requires vreg args can be shadowed in GPRs (for red zone / varargs). */
-  if (TARGET_SSE && (mode == HFmode || mode == SFmode || mode == DFmode))
+  if (TARGET_SSE && (mode == HFmode || mode == SFmode || mode == DFmode)
+      && !ms_64_sse2_mode_unavailable_p (mode, false))
     {
       if (named)
 	{
@@ -4655,7 +4688,8 @@ function_value_ms_64 (machine_mode orig_mode, machine_mode mode,
 	case 2:
 	  if (valtype != NULL_TREE && AGGREGATE_TYPE_P (valtype))
 	    break;
-	  if (mode == HFmode || mode == SFmode || mode == DFmode)
+	  if ((mode == HFmode || mode == SFmode || mode == DFmode)
+	      && !ms_64_sse2_mode_unavailable_p (mode, true))
 	    regno = FIRST_SSE_REG;
 	  break;
 	default:
