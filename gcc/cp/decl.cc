@@ -6997,6 +6997,11 @@ start_decl (const cp_declarator *declarator,
     {
       /* A function-scope decl of some namespace-scope decl.  */
       DECL_LOCAL_DECL_P (decl) = true;
+      /* An attribute (dllimport) can make a variable declared without
+	 extern external: give it the namespace context grokvardecl gives
+	 an extern variable, so that pushdecl finds its alias.  */
+      if (VAR_P (decl) && !DECL_CONTEXT (decl))
+	DECL_CONTEXT (decl) = FROB_CONTEXT (current_decl_namespace ());
       if (named_module_attach_p ())
 	error_at (declarator->id_loc,
 		  "block-scope extern declaration %q#D must not be"
