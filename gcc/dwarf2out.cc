@@ -26664,7 +26664,23 @@ gen_struct_or_union_type_die (tree type, dw_die_ref context_die,
       if (old_die)
 	add_AT_specification (type_die, old_die);
       else
-	add_name_attribute (type_die, type_tag (type));
+	{
+	  const char *name = type_tag (type);
+
+	  add_name_attribute (type_die, name);
+
+#ifdef CODEVIEW_DEBUGGING_INFO
+	  /* CodeView needs a name or a unique name to resolve forward
+	     references.  The DIE carries it so that it survives in a PCH.  */
+	  if (!name && codeview_debuginfo_p ())
+	    {
+	      const char *mangled = lang_hooks.types.mangled_type_name (type);
+
+	      if (mangled)
+		add_AT_string (type_die, DW_AT_linkage_name, mangled);
+	    }
+#endif
+	}
     }
   else
     remove_AT (type_die, DW_AT_declaration);
@@ -26780,6 +26796,23 @@ gen_typedef_die (tree decl, dw_die_ref context_die)
 
       gcc_assert (type != TREE_TYPE (decl));
       equate_type_number_to_die (TREE_TYPE (decl), type_die);
+
+#ifdef CODEVIEW_DEBUGGING_INFO
+      /* With -freflection, a typedef naming an unnamed type does not become
+	 its TYPE_NAME, but gives it its name.  Replace the mangled name that
+	 gen_struct_or_union_type_die recorded before that.  */
+      dw_die_ref tagged_die = lookup_type_die (type);
+      if (codeview_debuginfo_p ()
+	  && get_AT (tagged_die, DW_AT_linkage_name)
+	  && type_tag (type))
+	{
+	  const char *mangled = lang_hooks.types.mangled_type_name (type);
+
+	  remove_AT (tagged_die, DW_AT_linkage_name);
+	  if (mangled)
+	    add_AT_string (tagged_die, DW_AT_linkage_name, mangled);
+	}
+#endif
     }
   else
     {
@@ -26811,7 +26844,10 @@ gen_typedef_die (tree decl, dw_die_ref context_die)
 	     anonymous struct TYPE.  The value of that attribute
 	     is the name of the typedef decl naming the anonymous
 	     struct.  This greatly eases the work of consumers of
-	     this debug info.  */
+	     this debug info.  For CodeView, gen_struct_or_union_type_die
+	     may have recorded the mangled name the type had before the
+	     typedef named it.  */
+	  remove_AT (lookup_type_die (type), DW_AT_linkage_name);
 	  add_linkage_name_raw (lookup_type_die (type), decl);
 	}
     }
