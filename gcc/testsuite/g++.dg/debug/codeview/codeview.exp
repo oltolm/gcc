@@ -101,6 +101,14 @@ if { ! [string match "*: target system does not support the * debug format*" \
 				fail "$testname source file $name"
 			    }
 			}
+			# The forward reference and the definition of an unnamed
+			# class from the PCH must carry its name and unique name.
+			if { [regexp -all {\.ascii "pch_record::<unnamed-type-member>\\0"\n\t\.ascii "_ZTSN10pch_recordUt_E\\0"} \
+				  $asm] == 2 } {
+			    pass "$testname unique name"
+			} else {
+			    fail "$testname unique name"
+			}
 			# The main file and both PCH headers must have the MD5s
 			# recorded without a PCH, not those of the current headers.
 			if { [llength $expected_md5s] == 3
