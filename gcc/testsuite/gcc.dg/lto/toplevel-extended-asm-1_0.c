@@ -1,6 +1,7 @@
 /* { dg-lto-do link } */
 /* { dg-lto-options {{-O2 -flto -flto-partition=1to1 -no-pie -fno-pie} } } */
 /* { dg-skip-if "SPARC relocation overflow" { sparc*-*-solaris2* && lp64 } } */
+/* { dg-skip-if "PE image base above 4GB" { x86_64-*-mingw* } } */
 /* { dg-skip-if "no-pie unsupported" { *-*-darwin* } "" "" } */
 
 void asm_fn();
