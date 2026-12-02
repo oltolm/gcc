@@ -8272,55 +8272,53 @@ compare_files (char *cmpfile[])
 {
   int ret = 0;
   FILE *temp[2] = { NULL, NULL };
+  size_t length[2];
   int i;
+
+  for (i = 0; i < 2; i++)
+    {
+      struct stat st;
+
+      if (stat (cmpfile[i], &st) < 0 || !S_ISREG (st.st_mode))
+	{
+	  error ("%s: could not determine length of compare-debug file %s",
+		 gcc_input_filename, cmpfile[i]);
+	  return 1;
+	}
+
+      length[i] = st.st_size;
+    }
+
+  if (length[0] != length[1])
+    {
+      error ("%s: %<-fcompare-debug%> failure (length)", gcc_input_filename);
+      return 1;
+    }
 
 #if HAVE_MMAP_FILE
   {
-    size_t length[2];
     void *map[2] = { NULL, NULL };
 
     for (i = 0; i < 2; i++)
       {
-	struct stat st;
-
-	if (stat (cmpfile[i], &st) < 0 || !S_ISREG (st.st_mode))
+	int fd = open (cmpfile[i], O_RDONLY);
+	if (fd < 0)
 	  {
-	    error ("%s: could not determine length of compare-debug file %s",
+	    error ("%s: could not open compare-debug file %s",
 		   gcc_input_filename, cmpfile[i]);
 	    ret = 1;
 	    break;
 	  }
 
-	length[i] = st.st_size;
+	map[i] = mmap (NULL, length[i], PROT_READ, MAP_PRIVATE, fd, 0);
+	close (fd);
+
+	if (map[i] == (void *) MAP_FAILED)
+	  {
+	    ret = -1;
+	    break;
+	  }
       }
-
-    if (!ret && length[0] != length[1])
-      {
-	error ("%s: %<-fcompare-debug%> failure (length)", gcc_input_filename);
-	ret = 1;
-      }
-
-    if (!ret)
-      for (i = 0; i < 2; i++)
-	{
-	  int fd = open (cmpfile[i], O_RDONLY);
-	  if (fd < 0)
-	    {
-	      error ("%s: could not open compare-debug file %s",
-		     gcc_input_filename, cmpfile[i]);
-	      ret = 1;
-	      break;
-	    }
-
-	  map[i] = mmap (NULL, length[i], PROT_READ, MAP_PRIVATE, fd, 0);
-	  close (fd);
-
-	  if (map[i] == (void *) MAP_FAILED)
-	    {
-	      ret = -1;
-	      break;
-	    }
-	}
 
     if (!ret)
       {
