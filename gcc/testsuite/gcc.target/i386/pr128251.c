@@ -9,8 +9,8 @@ struct __attribute__((aligned(32))) m256_2_struct {
 void check_struct_passing2(struct m256_2_struct ms
                            __attribute__((__unused__))) {
 
-    if (!((unsigned long)&ms.x1 == rsp + 8))
+    if (!((__UINTPTR_TYPE__)&ms.x1 == rsp + 8))
         __builtin_abort();
-    if (!((unsigned long)&ms.x2 == rsp + 40))
+    if (!((__UINTPTR_TYPE__)&ms.x2 == rsp + 40))
         __builtin_abort();
 }
