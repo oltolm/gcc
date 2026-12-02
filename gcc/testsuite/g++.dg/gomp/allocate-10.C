@@ -100,7 +100,7 @@ void auto_nttp_align_1()
   int a;
   #pragma omp allocate(a) align(Align)
   /* { dg-error "'align' clause argument needs to be positive constant power of two integer expression" "" { xfail *-*-* } .-1 } */
-  /* { dg-error {could not convert 'nullptr' from 'std::nullptr_t' to '(?:long )?unsigned int'} "" { target *-*-* } .-2 } */
+  /* { dg-error {could not convert 'nullptr' from 'std::nullptr_t' to '(?:long )*unsigned int'} "" { target *-*-* } .-2 } */
 }
 
 void instantiate_auto_nttp_align()
