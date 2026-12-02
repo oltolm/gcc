@@ -25704,6 +25704,19 @@ ix86_avoid_jump_mispredicts (void)
 }
 #endif
 
+/* Return true if INSN emits machine code.  With SEH, the prologue and
+   epilogue contain prologue_use and blockage insns, which emit nothing
+   and must not count as instructions.  */
+
+static bool
+ix86_insn_emits_code_p (rtx_insn *insn)
+{
+  return (NONDEBUG_INSN_P (insn)
+	  && GET_CODE (PATTERN (insn)) != USE
+	  && GET_CODE (PATTERN (insn)) != CLOBBER
+	  && get_attr_length (insn) != 0);
+}
+
 /* AMD Athlon works faster
    when RET is not destination of conditional jump or directly preceded
    by other jump instruction.  We avoid the penalty by inserting NOP just
@@ -25725,7 +25738,7 @@ ix86_pad_returns (void)
 	  || optimize_bb_for_size_p (bb))
 	continue;
       for (prev = PREV_INSN (ret); prev; prev = PREV_INSN (prev))
-	if (active_insn_p (prev) || LABEL_P (prev))
+	if (ix86_insn_emits_code_p (prev) || LABEL_P (prev))
 	  break;
       if (prev && LABEL_P (prev))
 	{
@@ -25742,7 +25755,9 @@ ix86_pad_returns (void)
 	}
       if (!replace)
 	{
-	  prev = prev_active_insn (ret);
+	  prev = PREV_INSN (ret);
+	  while (prev && !ix86_insn_emits_code_p (prev))
+	    prev = PREV_INSN (prev);
 	  if (prev
 	      && ((JUMP_P (prev) && any_condjump_p (prev))
 		  || CALL_P (prev)))
@@ -25778,9 +25793,7 @@ ix86_count_insn_bb (basic_block bb)
 	  && ANY_RETURN_P (PATTERN (insn)))
 	break;
 
-      if (NONDEBUG_INSN_P (insn)
-	  && GET_CODE (PATTERN (insn)) != USE
-	  && GET_CODE (PATTERN (insn)) != CLOBBER)
+      if (ix86_insn_emits_code_p (insn))
 	{
 	  insn_count++;
 	  if (insn_count >= 4)
