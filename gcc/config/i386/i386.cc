@@ -14494,6 +14494,10 @@ print_reg (rtx x, int code, FILE *file)
 	  case 8:
 	    /* no suffix */
 	    break;
+	  case 16:
+	    /* Already warned about above; print the 64-bit name, as for
+	       the legacy registers.  */
+	    break;
 	  default:
 	    error ("unsupported operand size for extended register");
 	    break;
