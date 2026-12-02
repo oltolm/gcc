@@ -2,6 +2,7 @@
 /* { dg-do compile { target { ! ia32 } } } */
 /* { dg-options "-O2 -mapxf -mindirect-branch-cs-prefix -mindirect-branch=thunk-extern -ffixed-rax -ffixed-rbx -ffixed-rcx -ffixed-rdx -ffixed-rsi -ffixed-rdi -ffixed-rbp -ffixed-r8 -ffixed-r9 -ffixed-r10 -ffixed-r11 -ffixed-r12 -ffixed-r13 -ffixed-r14 -ffixed-r15" } */
 /* { dg-additional-options "-fno-pic" { target { ! *-*-darwin* } } } */
+/* { dg-skip-if "SEH ignores -mindirect-branch" { x86_64-*-mingw* } } */
 
 extern void (*fptr) (void);
 
