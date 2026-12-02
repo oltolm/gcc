@@ -9,4 +9,4 @@ int main() {
 }
 
 // { dg-final { scan-assembler {_ZNW1M4TypeIiE3arrE:} } }
-// { dg-final { scan-assembler-not {_ZNW1M4TypeIdE3arrE:} } }
+// { dg-final { scan-assembler-not {(?n)^_?_ZNW1M4TypeIdE3arrE:} } }
