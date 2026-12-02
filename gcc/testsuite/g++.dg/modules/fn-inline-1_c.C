@@ -13,4 +13,5 @@ int main ()
 }
 
 // { dg-final { scan-assembler "_ZW3bob4frobi:" } }
-// { dg-final { scan-assembler ".weak(_definition)?\[\t ]*_?_ZW3bob4frobi" } }
+// { dg-final { scan-assembler ".weak(_definition)?\[\t ]*_?_ZW3bob4frobi" { target { ! pe } } } }
+// { dg-final { scan-assembler "\.section\t\.text\\\$_ZW3bob4frobi,\"x\"\n\t\.linkonce discard" { target pe } } }
