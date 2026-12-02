@@ -31,7 +31,10 @@ dg-init
 # Recursively find files in $dir and subdirs, do not walk into subdirs
 # that contain their own .exp file.
 proc find-cxx-tests { dir suffix } {
-    set tests [lsort [glob -nocomplain -directory $dir "*.$suffix" ]]
+    # glob ignores case on Windows; keep the C sources out.
+    set tests [lsort [lsearch -all -inline -glob \
+			  [glob -nocomplain -directory $dir "*.$suffix"] \
+			  "*.$suffix"]]
     foreach subdir [lsort [glob -nocomplain -type d -directory $dir *]] {
 	if { [glob -nocomplain -directory $subdir *.exp] eq "" } {
 	    eval lappend tests [find-cxx-tests $subdir $suffix]
