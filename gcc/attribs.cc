@@ -2030,19 +2030,21 @@ handle_dll_attribute (tree * pnode, tree name, tree args, int flags,
 	      *no_add_attrs = true;
 	    }
 #endif
-
-	  /* `extern' needn't be specified with dllimport.
-	     Specify `extern' now and hope for the best.  Sigh.  */
-	  DECL_EXTERNAL (node) = 1;
-	  /* Also, implicitly give dllimport'd variables declared within
-	     a function global scope, unless declared static.  */
-	  if (current_function_decl != NULL_TREE && !TREE_STATIC (node))
-	    TREE_PUBLIC (node) = 1;
-	  /* Clear TREE_STATIC because DECL_EXTERNAL is set, unless
-	     it is a C++ static data member.  */
-	  if (DECL_CONTEXT (node) == NULL_TREE
-	      || !RECORD_OR_UNION_TYPE_P (DECL_CONTEXT (node)))
-	    TREE_STATIC (node) = 0;
+	  else
+	    {
+	      /* `extern' needn't be specified with dllimport.
+		 Specify `extern' now and hope for the best.  Sigh.  */
+	      DECL_EXTERNAL (node) = 1;
+	      /* Also, implicitly give dllimport'd variables declared within
+		 a function global scope, unless declared static.  */
+	      if (current_function_decl != NULL_TREE && !TREE_STATIC (node))
+		TREE_PUBLIC (node) = 1;
+	      /* Clear TREE_STATIC because DECL_EXTERNAL is set, unless
+		 it is a C++ static data member.  */
+	      if (DECL_CONTEXT (node) == NULL_TREE
+		  || !RECORD_OR_UNION_TYPE_P (DECL_CONTEXT (node)))
+		TREE_STATIC (node) = 0;
+	    }
 	}
 
       if (*no_add_attrs == false)
@@ -2062,7 +2064,7 @@ handle_dll_attribute (tree * pnode, tree name, tree args, int flags,
 #endif
 
   /*  Report error if symbol is not accessible at global scope.  */
-  if (!TREE_PUBLIC (node) && VAR_OR_FUNCTION_DECL_P (node))
+  if (!*no_add_attrs && !TREE_PUBLIC (node) && VAR_OR_FUNCTION_DECL_P (node))
     {
       error ("external linkage required for symbol %q+D because of "
 	     "%qE attribute", node, name);
