@@ -3,6 +3,7 @@
 /* { dg-require-weak "" } */
 /* { dg-require-visibility "" } */
 /* { dg-options "-O2 -fdump-ipa-whole-program" } */
+/* { dg-skip-if "Windows TLS has a single access model" { *-*-mingw* } } */
 
 /* A hidden TLS variable made weak by #pragma weak may be undefined, so it
    does not bind locally and must not get a local TLS access model, whether
