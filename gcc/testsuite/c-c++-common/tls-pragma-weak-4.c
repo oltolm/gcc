@@ -3,6 +3,7 @@
 /* { dg-require-weak "" } */
 /* { dg-require-visibility "" } */
 /* { dg-options "-O2 -fdump-ipa-whole-program" } */
+/* { dg-skip-if "Windows TLS has a single access model" { *-*-mingw* } } */
 
 /* As tls-pragma-weak-1.c and tls-pragma-weak-2.c, but with the variable
    redeclared after it has become weak.  The model is chosen for the
