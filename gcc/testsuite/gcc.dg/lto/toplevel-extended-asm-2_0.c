@@ -12,8 +12,10 @@ asm ("%cc0: .quad 0" :: ":"(&a));
 #else
 asm ("%cc0: .long 0" :: ":"(&a));
 #endif
-#else
+#elif defined (__ELF__)
 asm (".local %cc0\n %cc0: .long 0" :: ":"(&a));
+#else
+asm ("%cc0: .long 0" :: ":"(&a));
 #endif
 
 int main() {
