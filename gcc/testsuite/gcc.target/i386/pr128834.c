@@ -7,7 +7,8 @@
 /* { dg-final { scan-assembler-not "\tjn?\[cb]\t" } } */
 
 void
-foo (unsigned __int128 *x, unsigned long *y, unsigned long a, unsigned long b)
+foo (unsigned __int128 *x, __UINT64_TYPE__ *y, __UINT64_TYPE__ a,
+     __UINT64_TYPE__ b)
 {
   unsigned __int128 p = (unsigned __int128) a * b;
   *x += p;
