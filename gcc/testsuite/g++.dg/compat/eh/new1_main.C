@@ -6,6 +6,9 @@
 
 // Explicit { dg-require-effective-target exceptions_enabled } so that dependent tests don't turn UNRESOLVED for '-fno-exceptions'.
 
+// A DLL cannot call the operator delete[] replaced in the executable.
+// { dg-options "-static" { target *-*-mingw* } }
+
 extern void new1_x (void);
 
 int
