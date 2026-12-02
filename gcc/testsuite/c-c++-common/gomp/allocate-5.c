@@ -67,8 +67,8 @@ align_test2 ()
 {
   int i, i2,i3;
   #pragma omp allocate(i) align (32.0)
-  /* { dg-error {could not convert '(?:\(double\))?3\.2e\+1l?' from 'double' to '(?:long )?unsigned int'} "" { target c++ } .-1 } */
-  /* { dg-error {conversion from 'double' to '(?:long )?unsigned int' in a converted constant expression} "" { target c++ } .-2 } */
+  /* { dg-error {could not convert '(?:\(double\))?3\.2e\+1l?' from 'double' to '(?:long )*unsigned int'} "" { target c++ } .-1 } */
+  /* { dg-error {conversion from 'double' to '(?:long )*unsigned int' in a converted constant expression} "" { target c++ } .-2 } */
   /* { dg-error "'align' clause argument needs to be positive constant power of two integer expression" "" { target *-*-* } .-3 } */
   #pragma omp allocate(i2) align ( 31 )  /* { dg-error "'align' clause argument needs to be positive constant power of two integer expression" } */
   #pragma omp allocate(i3) align ( -32 )  /* { dg-error "'align' clause argument needs to be positive constant power of two integer expression" } */
