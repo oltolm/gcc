@@ -3,6 +3,7 @@
 /* { dg-require-weak "" } */
 /* { dg-require-visibility "" } */
 /* { dg-options "-O2 -fdump-ipa-whole-program" } */
+/* { dg-skip-if "Windows TLS has a single access model" { *-*-mingw* } } */
 
 /* As tls-pragma-weak-1.c, but with an explicit tls_model attribute, which
    is how glibc declares _nl_current_LC_*.  The attribute is a lower bound:

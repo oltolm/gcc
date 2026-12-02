@@ -1,6 +1,7 @@
 /* { dg-do compile } */
 /* { dg-require-effective-target tls_native } */
 /* { dg-options "-mtls-direct-seg-refs -O2 -masm=att" } */
+/* { dg-skip-if "the thread pointer is not the segment base on Windows" { *-*-mingw* } } */
 
 int*
 foo1 ()
