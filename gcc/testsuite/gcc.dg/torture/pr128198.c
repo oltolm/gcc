@@ -18,7 +18,7 @@ static void destroy(Vec *v)
 {
   if (v->start)
   {
-    freed += (unsigned long)v->finish - (unsigned long)v->start;
+    freed += (__UINTPTR_TYPE__)v->finish - (__UINTPTR_TYPE__)v->start;
     __builtin_free(v->start);
     v->start = 0;
     v->finish = nullptr;
@@ -27,7 +27,7 @@ static void destroy(Vec *v)
 
 static void assign(Vec *v, unsigned long n)
 {
-  if (n > (unsigned long)v->finish - (unsigned long)v->start)
+  if (n > (__UINTPTR_TYPE__)v->finish - (__UINTPTR_TYPE__)v->start)
   {
     Vec tmp = {0, 0};
     create_storage(&tmp, n);
