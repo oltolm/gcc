@@ -1,5 +1,6 @@
 /* { dg-do compile } */
 /* { dg-options "-O2 -mavx2 -mno-avx512f" } */
+/* { dg-skip-if "SEH cannot realign the stack" { x86_64-*-mingw* } } */
 
 /* The stored address is defined from the stack pointer before the loop,
    but only the loop-carried "p -= 32" or "++p" reaches the store, so the

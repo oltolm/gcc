@@ -1,6 +1,7 @@
 /* PR target/128960 */
 /* { dg-do compile } */
 /* { dg-options "-O2 -msse2 -mstackrealign" } */
+/* { dg-skip-if "SEH ignores -mstackrealign" { x86_64-*-mingw* } } */
 
 typedef float v4sf __attribute__ ((vector_size (16)));
 
