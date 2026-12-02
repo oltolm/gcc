@@ -67,7 +67,7 @@ spawn_mapper_program (char const **errmsg, std::string &name,
   argv[arg_no] = nullptr;
 
   auto *pex = pex_init (PEX_USE_PIPES, progname, NULL);
-  FILE *to = pex_input_pipe (pex, false);
+  FILE *to = pex_input_pipe (pex, true);
   name = argv[0];
   if (!to)
     *errmsg = "connecting input";
@@ -96,7 +96,7 @@ spawn_mapper_program (char const **errmsg, std::string &name,
   int fd_from = -1, fd_to = -1;
   if (!*errmsg)
     {
-      FILE *from = pex_read_output (pex, false);
+      FILE *from = pex_read_output (pex, true);
       if (from && (fd_to = dup (fileno (to))) >= 0)
 	fd_from = fileno (from);
       else
