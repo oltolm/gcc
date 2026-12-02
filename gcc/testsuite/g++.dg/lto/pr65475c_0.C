@@ -1,6 +1,7 @@
 /* { dg-lto-do link } */
 /* { dg-extra-ld-options { -O2 -Wno-odr -r -nostdlib } } */
 /* { dg-lto-options { "-O2 -w -Wno-return-type" } } */
+/* { dg-skip-if "PE requires COMDAT data of the same size" { *-*-mingw* } } */
 
 namespace std
 {
