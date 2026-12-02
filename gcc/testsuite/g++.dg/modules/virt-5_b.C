@@ -7,5 +7,5 @@ int main() {
   A a(0);
 }
 
-// { dg-final { scan-assembler-not {_ZTTW1M1A:} } }
-// { dg-final { scan-assembler-not {_ZTVW1M1A:} } }
+// { dg-final { scan-assembler-not {(?n)^_?_ZTTW1M1A:} } }
+// { dg-final { scan-assembler-not {(?n)^_?_ZTVW1M1A:} } }

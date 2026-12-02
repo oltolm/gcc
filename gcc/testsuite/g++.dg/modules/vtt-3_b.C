@@ -11,4 +11,4 @@ int main() {
 
 // { dg-final { scan-assembler "_ZTV3BGG:" } }
 // { dg-final { scan-assembler "_ZTV3BGM:" } }
-// { dg-final { scan-assembler-not "_ZTVW1M2BM:" } }
+// { dg-final { scan-assembler-not "(?n)^_?_ZTVW1M2BM:" } }
