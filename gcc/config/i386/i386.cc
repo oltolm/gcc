@@ -10204,8 +10204,11 @@ ix86_expand_prologue (void)
   /* SEH requires that the prologue end within 256 bytes of the start of
      the function.  Prevent instruction schedules that would extend that.
      Further, prevent alloca modifications to the stack pointer from being
-     combined with prologue modifications.  */
-  if (TARGET_SEH)
+     combined with prologue modifications.  An empty frame has no
+     prologue to protect.  */
+  if (TARGET_SEH
+      && (frame_pointer_needed
+	  || frame.stack_pointer_offset != UNITS_PER_WORD))
     emit_insn (gen_prologue_use (stack_pointer_rtx));
 }
 
@@ -10914,8 +10917,11 @@ ix86_expand_epilogue (int style)
       /* SEH requires that the function end with (1) a stack adjustment
 	 if necessary, (2) a sequence of pops, and (3) a return or
 	 jump instruction.  Prevent insns from the function body from
-	 being scheduled into this sequence.  */
-      if (TARGET_SEH)
+	 being scheduled into this sequence.  An empty frame has no such
+	 sequence.  */
+      if (TARGET_SEH
+	  && (frame_pointer_needed
+	      || frame.stack_pointer_offset != UNITS_PER_WORD))
 	{
 	  /* Prevent a catch region from being adjacent to the standard
 	     epilogue sequence.  Unfortunately neither crtl->uses_eh_lsda
