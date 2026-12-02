@@ -1,6 +1,7 @@
 /* PR target/128640 */
 /* { dg-do compile { target { ! ia32 } } } */
 /* { dg-options "-O2 -mavx512f" } */
+/* { dg-additional-options "-mabi=sysv" { target x86_64-*-mingw* } } */
 
 typedef float v8sf __attribute__((vector_size (32)));
 typedef float v16sf __attribute__((vector_size (64)));
