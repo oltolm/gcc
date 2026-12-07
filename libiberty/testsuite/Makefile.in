@@ -46,7 +46,7 @@ check: @CHECK@
 
 really-check: check-cplus-dem check-d-demangle check-rust-demangle \
 		check-pexecute check-expandargv check-strtol \
-		check-doubly-linked-list
+		check-doubly-linked-list check-simple-object
 
 # Run some tests of the demangler.
 check-cplus-dem: test-demangle $(srcdir)/demangle-expected
@@ -74,6 +74,10 @@ check-strtol: test-strtol
 check-doubly-linked-list: test-doubly-linked-list
 	./test-doubly-linked-list
 
+# Check the simple object functionality
+check-simple-object: test-simple-object
+	./test-simple-object
+
 # Run the demangler fuzzer
 fuzz-demangler: demangler-fuzzer
 	./demangler-fuzzer
@@ -99,6 +103,10 @@ test-doubly-linked-list: $(srcdir)/test-doubly-linked-list.c
 	$(TEST_COMPILE) -DHAVE_CONFIG_H -I.. -o test-doubly-linked-list \
 		$(srcdir)/test-doubly-linked-list.c
 
+test-simple-object: $(srcdir)/test-simple-object.c ../libiberty.a
+	$(TEST_COMPILE) -DHAVE_CONFIG_H -I.. -o test-simple-object \
+		$(srcdir)/test-simple-object.c ../libiberty.a
+
 demangler-fuzzer: $(srcdir)/demangler-fuzzer.c ../libiberty.a
 	$(TEST_COMPILE) -o demangler-fuzzer \
 		$(srcdir)/demangler-fuzzer.c ../libiberty.a
@@ -114,6 +122,7 @@ mostlyclean:
 	rm -f test-expandargv
 	rm -f test-strtol
 	rm -f test-doubly-linked-list
+	rm -f test-simple-object
 	rm -f demangler-fuzzer
 	rm -f core
 clean: mostlyclean
