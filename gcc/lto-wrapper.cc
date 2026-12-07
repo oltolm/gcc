@@ -56,6 +56,10 @@ along with GCC; see the file COPYING3.  If not see
 #include "opt-suggestions.h"
 #include "opts-jobserver.h"
 #include "lto-ltrans-cache.h"
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
 
 /* Environment variable, used for passing the names of offload targets from GCC
    driver to lto-wrapper.  */
@@ -1371,7 +1375,11 @@ init_num_threads (void)
   free (cpusetp);
   cpusetp = NULL;
 #endif
-#ifdef _SC_NPROCESSORS_ONLN
+#if defined(_WIN32)
+  DWORD_PTR proc_mask, sys_mask;
+  if (GetProcessAffinityMask (GetCurrentProcess (), &proc_mask, &sys_mask))
+    nthreads_var = popcount_hwi (proc_mask);
+#elif defined(_SC_NPROCESSORS_ONLN)
   nthreads_var = sysconf (_SC_NPROCESSORS_ONLN);
 #endif
 }
