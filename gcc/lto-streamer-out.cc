@@ -3453,10 +3453,19 @@ write_symbol (struct streamer_tree_cache_d *cache,
   else
     size = 0;
 
-  if (DECL_ONE_ONLY (t))
+  /* Without COMDAT groups, each one-only symbol is emitted in a section
+     of its own, so the linker must not discard it with its group.  An
+     alias is the exception: it is emitted in its target's section.  */
+  if (!DECL_ONE_ONLY (t))
+    comdat = "";
+  else if (HAVE_COMDAT_GROUP)
     comdat = IDENTIFIER_POINTER (decl_comdat_group_id (t));
   else
-    comdat = "";
+    {
+      tree target = symtab_node::get (t)->ultimate_alias_target ()->decl;
+      comdat = targetm.strip_name_encoding
+		 (IDENTIFIER_POINTER (DECL_ASSEMBLER_NAME (target)));
+    }
 
   lto_write_data (name, strlen (name) + 1);
   lto_write_data (comdat, strlen (comdat) + 1);
