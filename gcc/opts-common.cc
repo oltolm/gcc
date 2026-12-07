@@ -29,6 +29,10 @@ along with GCC; see the file COPYING3.  If not see
 #include "opts-diagnostic.h"
 #include "spellcheck.h"
 #include "opts-jobserver.h"
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
 
 static void prune_options (struct cl_decoded_option **, unsigned int *);
 
@@ -2092,6 +2096,19 @@ void prepend_xassembler_to_collect_as_options (const char *collect_as_options,
     }
 }
 
+#ifdef _WIN32
+static bool
+semaphore_exists_p (const string &name)
+{
+  HANDLE sem = OpenSemaphoreA (SYNCHRONIZE | SEMAPHORE_MODIFY_STATE, FALSE,
+			       name.c_str ());
+  if (sem == NULL)
+    return false;
+  CloseHandle (sem);
+  return true;
+}
+#endif
+
 jobserver_info::jobserver_info ()
 {
   /* Traditionally, GNU make uses opened pipes for jobserver-auth,
@@ -2125,6 +2142,11 @@ jobserver_info::jobserver_info ()
 	      && is_valid_fd (rfd)
 	      && is_valid_fd (wfd))
 	    is_active = true;
+#ifdef _WIN32
+	  /* GNU make for Windows passes the name of a semaphore.  */
+	  else if (semaphore_exists_p (ending.substr (0, ending.find (' '))))
+	    is_active = true;
+#endif
 	  else
 	    {
 	      bool negative_fds = !is_named_pipe && rfd < 0 && wfd < 0;
