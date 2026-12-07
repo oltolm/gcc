@@ -912,13 +912,46 @@ pex_win32_exec_child (struct pex_obj *obj, int flags,
   return pid;
 }
 
-/* Wait for a child process to complete.  MS CRTDLL doesn't return
-   enough information in status to decide if the child exited due to a
-   signal or not, rather it simply returns an integer with the exit
-   code of the child; eg., if the child exited with an abort() call
-   and didn't have a handler for SIGABRT, it simply returns with
-   status == 3.  We fix the status code to conform to the usual WIF*
-   macros.  Note that WIFSIGNALED will never be true under CRTDLL. */
+/* Return the signal that POSIX would deliver for the fault that ended
+   a process with exit code CODE, or 0 if CODE is an ordinary exit.  */
+
+static int
+pex_win32_exit_code_signal (DWORD code)
+{
+  switch (code)
+    {
+    /* abort exits with 3 under msvcrt and fails fast under UCRT.
+       glibc also aborts on a stack buffer overrun, the other common
+       reason to fail fast.  */
+    case 3:
+    case STATUS_STACK_BUFFER_OVERRUN:
+      return SIGABRT;
+    case STATUS_ACCESS_VIOLATION:
+    case STATUS_STACK_OVERFLOW:
+      return SIGSEGV;
+    case STATUS_ILLEGAL_INSTRUCTION:
+    case STATUS_PRIVILEGED_INSTRUCTION:
+      return SIGILL;
+    case STATUS_FLOAT_DENORMAL_OPERAND:
+    case STATUS_FLOAT_DIVIDE_BY_ZERO:
+    case STATUS_FLOAT_INEXACT_RESULT:
+    case STATUS_FLOAT_INVALID_OPERATION:
+    case STATUS_FLOAT_OVERFLOW:
+    case STATUS_FLOAT_STACK_CHECK:
+    case STATUS_FLOAT_UNDERFLOW:
+    case STATUS_INTEGER_DIVIDE_BY_ZERO:
+    case STATUS_INTEGER_OVERFLOW:
+      return SIGFPE;
+    case STATUS_CONTROL_C_EXIT:
+      return SIGINT;
+    default:
+      return 0;
+    }
+}
+
+/* Wait for a child process to complete.  Windows only gives the exit
+   code of the child, so translate it into the status the usual WIF*
+   macros expect.  */
 
 static pid_t
 pex_win32_wait (struct pex_obj *obj ATTRIBUTE_UNUSED, pid_t pid,
@@ -927,6 +960,7 @@ pex_win32_wait (struct pex_obj *obj ATTRIBUTE_UNUSED, pid_t pid,
 {
   DWORD termstat;
   HANDLE h;
+  int sig;
 
   if (time != NULL)
     memset (time, 0, sizeof *time);
@@ -946,11 +980,9 @@ pex_win32_wait (struct pex_obj *obj ATTRIBUTE_UNUSED, pid_t pid,
   GetExitCodeProcess (h, &termstat);
   CloseHandle (h);
  
-  /* A value of 3 indicates that the child caught a signal, but not
-     which one.  Since only SIGABRT, SIGFPE and SIGINT do anything, we
-     report SIGABRT.  */
-  if (termstat == 3)
-    *status = SIGABRT;
+  sig = pex_win32_exit_code_signal (termstat);
+  if (sig != 0)
+    *status = sig;
   else
     *status = (termstat & 0xff) << 8;
 
