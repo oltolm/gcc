@@ -303,6 +303,9 @@ static const struct coff_magic_struct coff_magic[] =
   { 0xaa64, 0, F_EXEC | IMAGE_FILE_SYSTEM | IMAGE_FILE_DLL }
 };
 
+static const char base64_digits[] =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
 /* See if we have a COFF file.  */
 
 static void *
@@ -525,7 +528,19 @@ simple_object_coff_find_sections (simple_object_read *sobj,
 	  size_t strindex;
 	  char *end;
 
-	  strindex = strtol (namebuf + 1, &end, 10);
+	  if (namebuf[1] == '/')
+	    {
+	      strindex = 0;
+	      for (end = namebuf + 2; *end != '\0'; end++)
+		{
+		  const char *digit = strchr (base64_digits, *end);
+		  if (digit == NULL)
+		    break;
+		  strindex = strindex * 64 + (digit - base64_digits);
+		}
+	    }
+	  else
+	    strindex = strtol (namebuf + 1, &end, 10);
 	  if (*end == '\0')
 	    {
 	      /* The real section name is found in the string
@@ -756,8 +771,33 @@ simple_object_coff_write_scnhdr (simple_object_write *sobj, int descriptor,
 	     SCNNMLEN);
   else
     {
-      snprintf ((char *) hdr + offsetof (struct external_scnhdr, s_name),
-		SCNNMLEN, "/%lu", (unsigned long) *name_offset);
+      char *s_name = (char *) hdr + offsetof (struct external_scnhdr, s_name);
+
+      /* The name field need not be NUL-terminated, so it holds up to
+	 seven decimal digits.  Larger offsets use the PE "//" form with
+	 six base-64 digits.  */
+      if (*name_offset <= 9999999)
+	{
+	  char buf[SCNNMLEN + 1];
+	  int len;
+
+	  len = snprintf (buf, sizeof buf, "/%lu",
+			  (unsigned long) *name_offset);
+	  memcpy (s_name, buf, len);
+	}
+      else
+	{
+	  size_t off = *name_offset;
+	  int i;
+
+	  s_name[0] = '/';
+	  s_name[1] = '/';
+	  for (i = SCNNMLEN - 1; i >= 2; i--)
+	    {
+	      s_name[i] = base64_digits[off & 0x3f];
+	      off >>= 6;
+	    }
+	}
       *name_offset += namelen + 1;
     }
 
