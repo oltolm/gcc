@@ -121,3 +121,21 @@ along with GCC; see the file COPYING3.  If not see
   "%{static-libasan:%e-static-libasan is not supported on this target}" \
   " --whole-archive -lasan_dynamic_runtime_thunk --no-whole-archive" \
   " -lasan -lsynchronization}"
+
+/* g++ adds -lstdc++ before -lasan, so GNU ld would take operator new and
+   delete from libstdc++, and ASan could not check them.  Make them
+   undefined before any input file so that libasan supplies them.  */
+#undef LIBASAN_EARLY_SPEC
+#define LIBASAN_EARLY_SPEC \
+  "%{" SPEC_64 ":" \
+  "-u _Znwy -u _ZnwyRKSt9nothrow_t" \
+  " -u _ZnwySt11align_val_t -u _ZnwySt11align_val_tRKSt9nothrow_t" \
+  " -u _Znay -u _ZnayRKSt9nothrow_t" \
+  " -u _ZnaySt11align_val_t -u _ZnaySt11align_val_tRKSt9nothrow_t" \
+  " -u _ZdlPv -u _ZdlPvRKSt9nothrow_t -u _ZdlPvy" \
+  " -u _ZdlPvSt11align_val_t -u _ZdlPvSt11align_val_tRKSt9nothrow_t" \
+  " -u _ZdlPvySt11align_val_t" \
+  " -u _ZdaPv -u _ZdaPvRKSt9nothrow_t -u _ZdaPvy" \
+  " -u _ZdaPvSt11align_val_t -u _ZdaPvSt11align_val_tRKSt9nothrow_t" \
+  " -u _ZdaPvySt11align_val_t" \
+  " -lasan}"
