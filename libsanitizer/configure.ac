@@ -175,8 +175,8 @@ case "$target" in
     ]])], [sanitizer_supported=yes])
     ;;
   *-*-mingw*)
-    # Only the 64-bit Windows runtime is supported.
-    if test x$ac_cv_sizeof_void_p = x8; then
+    # Only the 64-bit Windows runtime is supported, and only as DLLs.
+    if test x$ac_cv_sizeof_void_p = x8 && test x$enable_shared = xyes; then
       sanitizer_supported=yes
     else
       sanitizer_supported=no
