@@ -58,7 +58,8 @@ proc ubsan_link_flags { paths needs_cxx } {
       }
       # libasan links to libstdc++, so we must include it for C testcases.
       if { $needs_cxx && ( [file exists "${gccpath}/libstdc++-v3/src/.libs/libstdc++.a"]
-	   || [file exists "${gccpath}/libstdc++-v3/src/.libs/libstdc++.${shlib_ext}"] ) } {
+	   || [file exists "${gccpath}/libstdc++-v3/src/.libs/libstdc++.${shlib_ext}"]
+	   || [file exists "${gccpath}/libstdc++-v3/src/.libs/libstdc++.dll.a"] ) } {
 	append flags " -B${gccpath}/libstdc++-v3/src/.libs "
 	append ld_library_path ":${gccpath}/libstdc++-v3/src/.libs"
       }      
