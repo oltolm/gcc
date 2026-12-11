@@ -80,8 +80,11 @@ mingw_handle_selectany_attribute (tree *node, tree name, tree, int,
      until the language frontend has processed the decl.   Therefore
      we make sure that variable isn't initialized as common.  */
   if (TREE_CODE (decl) != VAR_DECL || !TREE_PUBLIC (decl))
-    error ("%qE attribute applies only to initialized variables"
-       	   " with external linkage", name);
+    {
+      error ("%qE attribute applies only to initialized variables"
+	     " with external linkage", name);
+      *no_add_attrs = true;
+    }
   else
     {
       make_decl_one_only (decl, DECL_ASSEMBLER_NAME (decl));
@@ -89,8 +92,8 @@ mingw_handle_selectany_attribute (tree *node, tree name, tree, int,
       DECL_COMMON (decl) = 0;
     }
 
-  /* We don't need to keep attribute itself.  */
-  *no_add_attrs = true;
+  /* Keep the attribute: mingw_pe_asm_named_section looks it up to emit
+     the section as .linkonce discard.  */
   return NULL_TREE;
 }
 
