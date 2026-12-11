@@ -1,6 +1,8 @@
-/* As per stdarg-1.c, but using the sysv_abi versions of the builtins.  */
+/* As per stdarg-1.c, but using the sysv_abi versions of the builtins.
+   -mabi=sysv because __builtin_sysv_va_start is valid only in a sysv_abi
+   function.  */
 
-/* { dg-additional-options "-fno-analyzer-suppress-followups" } */
+/* { dg-additional-options "-fno-analyzer-suppress-followups -mabi=sysv" } */
 /* { dg-do compile { target { x86_64-*-* && lp64 } } } */
 
 #include "analyzer-decls.h"
