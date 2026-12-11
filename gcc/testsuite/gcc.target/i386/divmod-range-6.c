@@ -2,6 +2,7 @@
    codegen.  */
 /* { dg-do compile { target { ! ia32 } } } */
 /* { dg-options "-O2 -march=x86-64 -mtune=generic -masm=att" } */
+/* { dg-additional-options "-mabi=sysv" { target x86_64-*-mingw* } } */
 
 int
 foo (int a)
