@@ -545,10 +545,36 @@ mingw_pe_section_type_flags (tree decl, const char *, int reloc)
 	flags |= SECTION_PE_SHARED;
     }
 
+  /* Data in a .tls$ section becomes per-thread, so TLS and non-TLS
+     variables must not share a section.  */
+  if (decl && VAR_P (decl) && DECL_THREAD_LOCAL_P (decl) && targetm.have_tls)
+    flags |= SECTION_TLS;
+
   if (decl && DECL_P (decl) && DECL_ONE_ONLY (decl))
     flags |= SECTION_LINKONCE;
 
   return flags;
+}
+
+/* Implement TARGET_HANDLE_GENERIC_ATTRIBUTE.  The loader initializes a
+   thread's TLS block only from the data between _tls_start (in .tls) and
+   _tls_end (in .tls$ZZZ).  Only .tls$ is placed there by both GNU ld and
+   lld; other names land outside or depend on the linker's sort order, and
+   the variable silently stops being thread-local.  */
+
+tree
+mingw_pe_handle_generic_attribute (tree *node, tree name, tree args, int,
+				   bool *no_add_attrs)
+{
+  if (is_attribute_p ("section", name)
+      && VAR_P (*node) && DECL_THREAD_LOCAL_P (*node) && targetm.have_tls
+      && strcmp (TREE_STRING_POINTER (TREE_VALUE (args)), ".tls$") != 0)
+    {
+      error ("section of thread-local variable %q+D must be %<.tls$%>",
+	     *node);
+      *no_add_attrs = true;
+    }
+  return NULL_TREE;
 }
 
 void
