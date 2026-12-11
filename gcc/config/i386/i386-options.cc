@@ -1993,6 +1993,12 @@ ix86_override_options_after_change_1 (struct gcc_options *opts,
 	     || OPTS (optimize) >= 3);
     }
 
+  /* SEH unwind info cannot describe the stack-clash prologue, which moves
+     the stack pointer while probing.  As Clang does on Windows, leave the
+     probing to the stack probe routine.  */
+  if (TARGET_SEH)
+    OPTS (flag_stack_clash_protection) = 0;
+
 #undef OPTS
 #undef OPTS_SET_P
 }
@@ -2597,6 +2603,9 @@ ix86_option_override_internal (bool main_args_p,
   set_ix86_tune_features (opts, ix86_tune, opts->x_ix86_dump_tunes);
 
   ix86_recompute_optlev_based_flags (opts, opts_set);
+
+  if (main_args_p && TARGET_SEH && opts->x_flag_stack_clash_protection)
+    warning (0, "%<-fstack-clash-protection%> is not supported with SEH");
 
   ix86_override_options_after_change_1 (opts, opts_set);
 
