@@ -1,4 +1,4 @@
-typedef unsigned long VALUE;
+typedef __UINTPTR_TYPE__ VALUE;
 
 __attribute__((noreturn))
 void
