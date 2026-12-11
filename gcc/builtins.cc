@@ -11684,6 +11684,18 @@ fold_builtin_next_arg (tree exp, bool va_start_p)
       return true;
     }
 
+  /* The function saves its incoming arguments only in the form its own
+     ABI's va_list expects.  */
+  if (va_start_p
+      && (targetm.fn_abi_va_list (get_callee_fndecl (exp))
+	  != targetm.fn_abi_va_list (current_function_decl)))
+    {
+      error_at (EXPR_LOC_OR_LOC (exp, input_location),
+		"%qD used in a function with a different calling convention",
+		get_callee_fndecl (exp));
+      return true;
+    }
+
   if (va_start_p)
     {
       if (va_start_p && (nargs != 2))

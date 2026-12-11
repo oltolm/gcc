@@ -1,6 +1,8 @@
-/* As per stdarg-1.c, but using the ms_abi versions of the builtins.  */
+/* As per stdarg-1.c, but using the ms_abi versions of the builtins.
+   -mabi=ms because __builtin_ms_va_start is valid only in an ms_abi
+   function.  */
 
-/* { dg-additional-options "-fno-analyzer-suppress-followups" } */
+/* { dg-additional-options "-fno-analyzer-suppress-followups -mabi=ms" } */
 /* { dg-do compile { target { x86_64-*-* && lp64 } } } */
 
 #include "analyzer-decls.h"
