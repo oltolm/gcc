@@ -14596,6 +14596,11 @@ proc check_effective_target_autoincdec { } {
 #
 proc check_effective_target_supports_stack_clash_protection { } {
 
+    # ix86_override_options_after_change_1 disables it with SEH.
+    if { ([istarget x86_64-*-mingw*] || [istarget x86_64-*-cygwin*])
+	 && ![check_effective_target_ia32] } {
+	return 0
+    }
     if { [check_effective_target_x86]
 	  || [istarget powerpc*-*-*] || [istarget rs6000*-*-*]
 	  || [istarget aarch64*-**] || [istarget s390*-*-*]
