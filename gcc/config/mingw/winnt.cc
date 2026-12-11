@@ -577,6 +577,22 @@ mingw_pe_handle_generic_attribute (tree *node, tree name, tree args, int,
   return NULL_TREE;
 }
 
+/* Implement ASM_OUTPUT_TLS_COMMON.  PE has no thread-local common
+   symbols, so define DECL as if it were not common, as Clang does for
+   every target.  */
+
+void
+mingw_pe_asm_output_tls_common (FILE *stream, tree decl, const char *name,
+				unsigned HOST_WIDE_INT size)
+{
+  switch_to_section (get_named_section (decl, ".tls$", 0));
+  if (TREE_PUBLIC (decl))
+    targetm.asm_out.globalize_decl_name (stream, decl);
+  assemble_align (DECL_ALIGN (decl));
+  ASM_DECLARE_OBJECT_NAME (stream, name, decl);
+  assemble_zeros (size);
+}
+
 void
 mingw_pe_asm_named_section (const char *name, unsigned int flags,
 			   tree decl)

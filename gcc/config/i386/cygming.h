@@ -236,6 +236,8 @@ do {									\
 #define ASM_OUTPUT_ALIGNED_DECL_COMMON \
   i386_pe_asm_output_aligned_decl_common
 
+#define ASM_OUTPUT_TLS_COMMON mingw_pe_asm_output_tls_common
+
 /* Output the label for an initialized variable.  */
 #undef ASM_DECLARE_OBJECT_NAME
 #define ASM_DECLARE_OBJECT_NAME(STREAM, NAME, DECL)	\
