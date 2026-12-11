@@ -2,8 +2,8 @@
 /* { dg-require-dll "" } */
 /* { dg-additional-sources "dll-9a.c" } */
 /* { dg-options "-w -O2 -std=gnu89 -fno-keep-inline-dllexport" } */
-/* { dg-prune-output .*undefined.* } */
-/* { dg-xfail-if "link failure expected" { *-*-* } } */
+/* Only e1, a GNU89 extern inline function, has no out-of-line copy.  */
+/* { dg-message "undefined reference to .e1." "" { target *-*-* } 0 } */
 
 /* Test that inline functions declared "dllexport" appear in object files,
    even if they are not called - except when -fno-keep-inline-dllexport.
