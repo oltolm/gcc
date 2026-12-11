@@ -152,12 +152,15 @@ gimple_call_return_array (gimple *stmt, offset_int offrng[2], bool *past_end,
 	return NULL_TREE;
 
       /* Check the mangling, keeping in mind that operator new takes
-	 a size_t which could be unsigned int or unsigned long.  */
+	 a size_t which could be unsigned int, unsigned long or (on LLP64
+	 targets) unsigned long long.  */
       tree fname = DECL_ASSEMBLER_NAME (fn);
       if (!id_equal (fname, "_ZnwjPv")       // ordinary form
 	  && !id_equal (fname, "_ZnwmPv")    // ordinary form
+	  && !id_equal (fname, "_ZnwyPv")    // ordinary form
 	  && !id_equal (fname, "_ZnajPv")    // array form
-	  && !id_equal (fname, "_ZnamPv"))   // array form
+	  && !id_equal (fname, "_ZnamPv")    // array form
+	  && !id_equal (fname, "_ZnayPv"))   // array form
 	return NULL_TREE;
 
       if (gimple_call_num_args (stmt) != 2)
