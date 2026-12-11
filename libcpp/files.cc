@@ -276,6 +276,10 @@ open_file (_cpp_file *file)
 	/* The call to stat may have reset errno.  */
 	errno = EACCES;
     }
+  /* Windows rejects a name containing a character such as '<' or '"'
+     with EINVAL.  No file can have such a name, so it is not found.  */
+  else if (errno == EINVAL)
+    errno = ENOENT;
 #endif
   else if (errno == ENOTDIR)
     errno = ENOENT;
