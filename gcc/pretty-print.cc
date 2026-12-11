@@ -833,8 +833,9 @@ mingw_ansi_fputs (const char *str, FILE *fp)
 	read = esc_term + 1;
       }
   else
-    /* If it is not a console, write everything as-is.  */
-    write_all (h, read, strlen (read));
+    /* Write through the CRT: WriteFile would ignore the stream's append
+       mode and overwrite a dump file reopened with "a".  */
+    return fputs (read, fp);
 
   return 1;
 }
