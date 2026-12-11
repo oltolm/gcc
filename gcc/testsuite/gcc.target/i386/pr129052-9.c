@@ -2,6 +2,7 @@
 /* { dg-do compile { target { ! ia32 } } } */
 /* { dg-require-effective-target fpic } */
 /* { dg-require-effective-target tls_native } */
+/* { dg-skip-if "Windows TLS access makes no call" { *-*-mingw* } } */
 /* { dg-options "-O2 -fPIC -mtls-dialect=gnu -mavx -fcall-saved-xmm8" } */
 
 typedef float v8sf __attribute__ ((vector_size (32)));
