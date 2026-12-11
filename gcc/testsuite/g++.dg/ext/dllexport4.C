@@ -2,8 +2,15 @@
 // { dg-require-dll "" }
 // { dg-additional-sources "dllexport4a.cc" }
 // { dg-options "-O2 -fno-keep-inline-dllexport" }
-// { dg-prune-output .*undefined.* }
-// { dg-xfail-if "link failure expected" { *-*-* } }
+// No inline function has an out-of-line copy.
+// { dg-message "undefined reference to .i1\\(\\)." "" { target *-*-* } 0 }
+// { dg-message "undefined reference to .i3\\(\\)." "" { target *-*-* } 0 }
+// { dg-message "undefined reference to .i4\\(\\)." "" { target *-*-* } 0 }
+// { dg-message "undefined reference to .i5\\(\\)." "" { target *-*-* } 0 }
+// { dg-message "undefined reference to .e1\\(\\)." "" { target *-*-* } 0 }
+// { dg-message "undefined reference to .e3\\(\\)." "" { target *-*-* } 0 }
+// { dg-message "undefined reference to .e4\\(\\)." "" { target *-*-* } 0 }
+// { dg-message "undefined reference to .e5\\(\\)." "" { target *-*-* } 0 }
 
 /* Test that inline functions declared "dllexport" appear in object files,
    even if they are not called - except when -fno-keep-inline-dllexport.

@@ -2,8 +2,8 @@
 /* { dg-require-dll "" } */
 /* { dg-additional-sources "dll-10a.c" } */
 /* { dg-options "-w -O2 -std=gnu99 -fno-keep-inline-dllexport" } */
-/* { dg-prune-output .*undefined.* } */
-/* { dg-xfail-if "link failure expected" { *-*-* } } */
+/* Only i1, a C99 inline definition, has no out-of-line copy.  */
+/* { dg-message "undefined reference to .i1." "" { target *-*-* } 0 } */
 
 /* Test that inline functions declared "dllexport" appear in object files,
    even if they are not called - except when -fno-keep-inline-dllexport.
