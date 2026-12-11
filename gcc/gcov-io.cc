@@ -462,7 +462,7 @@ gcov_read_counter (void)
 char *
 mangle_path (char const *base)
 {
-  /* Convert '/' to '#', convert '..' to '^',
+  /* Convert directory separators to '#', convert '..' to '^',
      convert ':' to '~' on DOS based file system.  */
   const char *probe;
   char *buffer = (char *)xmalloc (strlen (base) + 1);
@@ -482,7 +482,7 @@ mangle_path (char const *base)
       size_t len;
 
       for (probe = base; *probe; probe++)
-	if (*probe == '/')
+	if (IS_DIR_SEPARATOR (*probe))
 	  break;
       len = probe - base;
       if (len == 2 && base[0] == '.' && base[1] == '.')
