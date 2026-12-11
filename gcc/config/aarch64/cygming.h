@@ -219,6 +219,8 @@ still needed for compilation.  */
 
 #define SUPPORTS_ONE_ONLY 1
 
+#define ASM_OUTPUT_TLS_COMMON mingw_pe_asm_output_tls_common
+
 #undef ASM_DECLARE_OBJECT_NAME
 #define ASM_DECLARE_OBJECT_NAME(STREAM, NAME, DECL)			\
   do {									\
