@@ -1,6 +1,7 @@
 /* Verify that we get errors for trying to put TLS data in 
    sections which can't work.  */
 /* { dg-require-effective-target tls_native } */
+/* { dg-skip-if "PE TLS data must be in a .tls$ section; see pe-tls-section-1.c" { *-*-mingw* } } */
 
 #define A(X)	__attribute__((section(X)))
 

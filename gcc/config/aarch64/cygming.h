@@ -67,6 +67,8 @@ still needed for compilation.  */
 /* Select attributes for named sections.  */
 #define TARGET_SECTION_TYPE_FLAGS  mingw_pe_section_type_flags
 
+#define TARGET_HANDLE_GENERIC_ATTRIBUTE mingw_pe_handle_generic_attribute
+
 #define TARGET_ASM_UNIQUE_SECTION mingw_pe_unique_section
 #define TARGET_ENCODE_SECTION_INFO  mingw_pe_encode_section_info
 

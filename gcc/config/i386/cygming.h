@@ -300,6 +300,8 @@ do {						\
 /* Select attributes for named sections.  */
 #define TARGET_SECTION_TYPE_FLAGS  mingw_pe_section_type_flags
 
+#define TARGET_HANDLE_GENERIC_ATTRIBUTE mingw_pe_handle_generic_attribute
+
 /* Write the extra assembler code needed to declare a function
    properly.  */
 #undef ASM_DECLARE_FUNCTION_NAME
