@@ -523,7 +523,7 @@ i386_pe_reloc_rw_mask (void)
 #define SECTION_PE_SHARED	SECTION_MACH_DEP
 
 unsigned int
-mingw_pe_section_type_flags (tree decl, const char *, int reloc)
+mingw_pe_section_type_flags (tree decl, const char *name, int reloc)
 {
   unsigned int flags;
 
@@ -549,6 +549,13 @@ mingw_pe_section_type_flags (tree decl, const char *, int reloc)
      variables must not share a section.  */
   if (decl && VAR_P (decl) && DECL_THREAD_LOCAL_P (decl) && targetm.have_tls)
     flags |= SECTION_TLS;
+
+  /* The linker merges grouped sections .bss$* into .bss, so they are
+     BSS too, like .bss.* on ELF.  */
+  if (strcmp (name, ".bss") == 0
+      || startswith (name, ".bss.")
+      || startswith (name, ".bss$"))
+    flags |= SECTION_BSS;
 
   if (decl && DECL_P (decl) && DECL_ONE_ONLY (decl))
     flags |= SECTION_LINKONCE;
@@ -614,6 +621,8 @@ mingw_pe_asm_named_section (const char *name, unsigned int flags,
     {
       if (startswith (name, ".tls$"))
         *f++ = 'd';
+      if (flags & SECTION_BSS)
+	*f++ = 'b';
       if (flags & SECTION_CODE)
         *f++ = 'x';
       if (flags & SECTION_WRITE)
