@@ -153,7 +153,7 @@ static rtx expand_builtin_alloca (tree);
 static rtx expand_builtin_unop (machine_mode, tree, rtx, rtx, optab);
 static rtx expand_builtin_frame_address (tree, tree);
 static rtx expand_builtin_stack_address ();
-static tree stabilize_va_list_loc (location_t, tree, int);
+static tree stabilize_va_list_loc (location_t, tree, int, tree = NULL_TREE);
 static rtx expand_builtin_expect (tree, rtx);
 static rtx expand_builtin_expect_with_probability (tree, rtx);
 static tree fold_builtin_classify_type (tree);
@@ -5239,12 +5239,15 @@ expand_builtin_next_arg (void)
 }
 
 /* Make it easier for the backends by protecting the valist argument
-   from multiple evaluations.  */
+   from multiple evaluations.  VATYPE, if nonnull, is the va_list type
+   of VALIST.  */
 
 static tree
-stabilize_va_list_loc (location_t loc, tree valist, int needs_lvalue)
+stabilize_va_list_loc (location_t loc, tree valist, int needs_lvalue,
+		       tree vatype)
 {
-  tree vatype = targetm.canonical_va_list_type (TREE_TYPE (valist));
+  if (!vatype)
+    vatype = targetm.canonical_va_list_type (TREE_TYPE (valist));
 
   /* The current way of determining the type of valist is completely
      bogus.  We should have the information on the va builtin instead.  */
@@ -5396,18 +5399,19 @@ expand_builtin_va_copy (tree exp)
 {
   tree dst, src, t;
   location_t loc = EXPR_LOCATION (exp);
+  /* The copied va_list may belong to an ABI other than the containing
+     function's, e.g. __builtin_ms_va_copy in a sysv_abi function.  */
+  tree vatype = targetm.fn_abi_va_list (get_callee_fndecl (exp));
 
   dst = CALL_EXPR_ARG (exp, 0);
   src = CALL_EXPR_ARG (exp, 1);
 
-  dst = stabilize_va_list_loc (loc, dst, 1);
-  src = stabilize_va_list_loc (loc, src, 0);
+  dst = stabilize_va_list_loc (loc, dst, 1, vatype);
+  src = stabilize_va_list_loc (loc, src, 0, vatype);
 
-  gcc_assert (cfun != NULL && cfun->decl != NULL_TREE);
-
-  if (TREE_CODE (targetm.fn_abi_va_list (cfun->decl)) != ARRAY_TYPE)
+  if (TREE_CODE (vatype) != ARRAY_TYPE)
     {
-      t = build2 (MODIFY_EXPR, targetm.fn_abi_va_list (cfun->decl), dst, src);
+      t = build2 (MODIFY_EXPR, vatype, dst, src);
       TREE_SIDE_EFFECTS (t) = 1;
       expand_expr (t, const0_rtx, VOIDmode, EXPAND_NORMAL);
     }
@@ -5418,8 +5422,8 @@ expand_builtin_va_copy (tree exp)
       /* Evaluate to pointers.  */
       dstb = expand_expr (dst, NULL_RTX, Pmode, EXPAND_NORMAL);
       srcb = expand_expr (src, NULL_RTX, Pmode, EXPAND_NORMAL);
-      size = expand_expr (TYPE_SIZE_UNIT (targetm.fn_abi_va_list (cfun->decl)),
-      		  NULL_RTX, VOIDmode, EXPAND_NORMAL);
+      size = expand_expr (TYPE_SIZE_UNIT (vatype), NULL_RTX, VOIDmode,
+			  EXPAND_NORMAL);
 
       dstb = convert_memory_address (Pmode, dstb);
       srcb = convert_memory_address (Pmode, srcb);
@@ -5427,10 +5431,10 @@ expand_builtin_va_copy (tree exp)
       /* "Dereference" to BLKmode memories.  */
       dstb = gen_rtx_MEM (BLKmode, dstb);
       set_mem_alias_set (dstb, get_alias_set (TREE_TYPE (TREE_TYPE (dst))));
-      set_mem_align (dstb, TYPE_ALIGN (targetm.fn_abi_va_list (cfun->decl)));
+      set_mem_align (dstb, TYPE_ALIGN (vatype));
       srcb = gen_rtx_MEM (BLKmode, srcb);
       set_mem_alias_set (srcb, get_alias_set (TREE_TYPE (TREE_TYPE (src))));
-      set_mem_align (srcb, TYPE_ALIGN (targetm.fn_abi_va_list (cfun->decl)));
+      set_mem_align (srcb, TYPE_ALIGN (vatype));
 
       /* Copy.  */
       emit_block_move (dstb, srcb, size, BLOCK_OP_NORMAL);
