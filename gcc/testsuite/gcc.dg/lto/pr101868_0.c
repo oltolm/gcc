@@ -1,7 +1,7 @@
 /* { dg-lto-do run } */
 /* { dg-lto-options { "-O2 -fno-strict-aliasing -flto" } } */
 
-typedef unsigned long VALUE;
+typedef __UINTPTR_TYPE__ VALUE;
 
 __attribute__ ((cold))
 void rb_check_type(VALUE, int);

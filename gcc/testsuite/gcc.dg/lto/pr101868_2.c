@@ -1,4 +1,4 @@
-typedef unsigned long VALUE;
+typedef __UINTPTR_TYPE__ VALUE;
 
 static void thing(void) {}
 static void (*ptr)(void) = &thing;
