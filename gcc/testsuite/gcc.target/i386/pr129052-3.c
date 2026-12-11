@@ -4,6 +4,7 @@
 /* { dg-do compile { target { ! ia32 } } } */
 /* { dg-require-effective-target fpic } */
 /* { dg-require-effective-target tls_native } */
+/* { dg-skip-if "Windows TLS access makes no call" { *-*-mingw* } } */
 /* { dg-options "-O1 -fPIC -mtls-dialect=gnu -fdump-rtl-x86_cse" } */
 
 __thread int t = 10;

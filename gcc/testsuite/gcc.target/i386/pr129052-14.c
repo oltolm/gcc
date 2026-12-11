@@ -2,6 +2,7 @@
 /* { dg-do compile { target { ! ia32 } } } */
 /* { dg-require-effective-target fpic } */
 /* { dg-require-effective-target tls_native } */
+/* { dg-skip-if "Windows TLS access makes no call" { *-*-mingw* } } */
 /* { dg-options "-O2 -fPIC -mtls-dialect=gnu -fcall-saved-rdi" } */
 
 __thread int t;

@@ -2,6 +2,7 @@
 /* { dg-do compile { target { ! ia32 } } } */
 /* { dg-require-effective-target fpic } */
 /* { dg-require-effective-target tls_native } */
+/* { dg-skip-if "Windows TLS access makes no call" { *-*-mingw* } } */
 /* { dg-options "-O2 -fPIC -mtls-dialect=gnu -ffixed-r10 -fdump-rtl-x86_cse" } */
 
 struct big { long x[8]; };
