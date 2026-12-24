@@ -3,7 +3,7 @@
 /* { dg-final { scan-assembler "cmp\[lq\]\[ \\t\]+\\\$128, %" } } */
 
 void
-foo (char *d, const char *s, unsigned long n)
+foo (char *d, const char *s, __SIZE_TYPE__ n)
 {
   if (n < 100 || n > (1UL << 30) + 1)
     __builtin_memmove (d, s, n);

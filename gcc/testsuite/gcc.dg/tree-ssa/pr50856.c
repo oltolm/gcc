@@ -38,7 +38,7 @@ int lt_i (int a, int b)
   return a < b ? a - b : b - a;
 }
 
-int trunc_i (long a, long b)
+int trunc_i (long long a, long long b)
 {
   return a > b ? (int) a - (int) b : (int) b - (int) a;
 }
