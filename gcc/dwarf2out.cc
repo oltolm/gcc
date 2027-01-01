@@ -25691,7 +25691,10 @@ gen_field_die (tree decl, struct vlr_context *ctx, dw_die_ref context_die,
 
   add_alignment_attribute (decl_die, decl);
 
-  if (TREE_CODE (DECL_FIELD_CONTEXT (decl)) != UNION_TYPE)
+  /* Union members don't need a location, but for DWARF 5 bit-fields this also
+     replaces the obsolete DW_AT_bit_offset with DW_AT_data_bit_offset.  */
+  if (TREE_CODE (DECL_FIELD_CONTEXT (decl)) != UNION_TYPE
+      || (dwarf_version >= 5 && DECL_BIT_FIELD_TYPE (decl)))
     add_data_member_location_attribute (decl_die, decl, ctx);
 
   if (DECL_ARTIFICIAL (decl))
