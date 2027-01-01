@@ -5984,25 +5984,52 @@ add_to_fieldlist (codeview_custom_type **ct, uint16_t *num_members,
 
 /* Add an LF_BITFIELD type, returning its number.  DWARF represents bitfields
    as members in a struct with a DW_AT_data_bit_offset attribute, whereas in
-   CodeView they're a distinct type.  */
+   CodeView they're a distinct type.  The position in an LF_BITFIELD is
+   relative to a storage unit of the bitfield's type; add the byte offset of
+   that unit to *OFFSET.  */
 
 static uint32_t
-create_bitfield (dw_die_ref c)
+create_bitfield (dw_die_ref c, unsigned int *offset)
 {
   codeview_custom_type *ct;
   uint32_t base_type;
+  dw_die_ref type = get_AT_ref (c, DW_AT_type);
+  unsigned HOST_WIDE_INT length = get_AT_unsigned (c, DW_AT_bit_size);
+  unsigned HOST_WIDE_INT bit_offset
+    = get_AT_unsigned (c, DW_AT_data_bit_offset);
+  unsigned HOST_WIDE_INT unit_size, unit_offset, end;
 
-  base_type = get_type_num (get_AT_ref (c, DW_AT_type), false);
-  if (base_type == 0)
+  base_type = get_type_num (type, false);
+
+  /* Typedefs and cv-qualified types don't have a size of their own.  */
+  while (type && !get_AT (type, DW_AT_byte_size))
+    type = get_AT_ref (type, DW_AT_type);
+
+  unit_size = get_AT_unsigned (type, DW_AT_byte_size);
+
+  if (base_type == 0 || unit_size == 0)
     return 0;
+
+  /* DWARF doesn't record where the storage unit starts, so assume that it is
+     aligned to its size.  In a packed struct that may be wrong; if the
+     bitfield doesn't fit, use the unit that ends with its last byte, so that
+     it lies within the struct.  If the bitfield touches more bytes than its
+     type has, no unit contains it, and CodeView can't describe it.  */
+  unit_offset = bit_offset / (unit_size * BITS_PER_UNIT) * unit_size;
+  end = CEIL (bit_offset + length, BITS_PER_UNIT);
+  if (end > unit_offset + unit_size
+      && (end - unit_size) * BITS_PER_UNIT <= bit_offset)
+    unit_offset = end - unit_size;
+
+  *offset += unit_offset;
 
   ct = (codeview_custom_type *) xmalloc (sizeof (codeview_custom_type));
 
   ct->next = NULL;
   ct->kind = LF_BITFIELD;
   ct->lf_bitfield.base_type = base_type;
-  ct->lf_bitfield.length = get_AT_unsigned (c, DW_AT_bit_size);
-  ct->lf_bitfield.position = get_AT_unsigned (c, DW_AT_data_bit_offset);
+  ct->lf_bitfield.length = length;
+  ct->lf_bitfield.position = bit_offset - unit_offset * BITS_PER_UNIT;
 
   add_custom_type (ct);
 
@@ -6054,7 +6081,7 @@ add_struct_member (dw_die_ref c, uint16_t accessibility,
   el->lf_member.attributes = accessibility;
 
   if (get_AT (c, DW_AT_data_bit_offset))
-    el->lf_member.type = create_bitfield (c);
+    el->lf_member.type = create_bitfield (c, &offset);
   else
     el->lf_member.type = get_type_num (type, false);
 
